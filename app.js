@@ -978,11 +978,16 @@
   }
 
   // ================= DRAWER STATE =================
+  const authorCredit = document.getElementById('author-credit');
+
   function setDrawerOpen(open) {
     state.drawerOpen = open;
     drawer.classList.toggle('is-collapsed', !open);
     btnToggleDrawer.classList.toggle('is-active', open);
     btnToggleDrawer.setAttribute('aria-pressed', String(open));
+    if (authorCredit) {
+      authorCredit.classList.toggle('shifted-right', open);
+    }
   }
 
   // ================= EVENT BINDINGS =================
