@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mapa Vivo Interactivo — Península de los Dos Valles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Compact Single-Row Top Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-compass" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#15283a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" fill="#15283a"></polygon>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 class="brand-title">Península de los Dos Valles</h1>
+        <div class="brand-sub">Plan de Ordenamiento Territorial y Gestión Turística Sostenible · 25 km² · 1.000 hab.</div>
+      </div>
+    </div>
+
+    <nav class="top-actions" aria-label="Herramientas del mapa">
+      <button type="button" id="btn-toggle-drawer" class="nav-btn is-active" aria-pressed="true" aria-controls="layers-drawer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Capas y Leyenda</span>
+      </button>
+
+      <button type="button" id="btn-open-capacity" class="nav-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="btn-label-long">Capacidad de Carga</span>
+      </button>
+
+      <button type="button" id="btn-open-crisis" class="nav-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span class="btn-label-long">Crisis y Gobernanza</span>
+      </button>
+
+      <button type="button" id="btn-start-tour" class="nav-btn nav-btn--primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Modo Exposición</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Subtle non-blocking orientation tip -->
+  <div id="floating-tip" class="floating-tip" role="status">
+    <span>Arrastra para explorar, usa la rueda para zoom o haz clic en cualquier zona/ícono para abrir su ficha.</span>
+    <button type="button" id="btn-dismiss-tip" aria-label="Cerrar sugerencia">✕</button>
+  </div>
+
+  <!-- Main Interactive Map Stage -->
+  <main id="map-stage" class="map-stage" aria-label="Mapa interactivo de la Península de los Dos Valles">
+    <div id="map-world" class="map-world">
+      <img
+        id="img-base"
+        class="map-img map-img--base"
+        src="Mapa-base.jpeg"
+        width="2688"
+        height="1512"
+        alt="Mapa base geográfico y ambiental de la Península de los Dos Valles"
+        fetchpriority="high"
+      >
+      <img
+        id="img-data"
+        class="map-img map-img--data"
+        src="Mapa-datos.jpeg"
+        width="2688"
+        height="1512"
+        alt="Plano de Ordenamiento Territorial y Gestión Turística Sostenible"
+      >
+      <svg
+        id="map-svg"
+        class="map-svg"
+        viewBox="0 0 2688 1512"
+        xmlns="http://www.w3.org/2000/svg"
+        role="img"
+        aria-label="Capas interactivas de zonificación, infraestructura y puntos críticos"
+      >
+        <defs>
+          <!-- Cartographic diagonal hatch patterns matching Mapa-datos.jpeg -->
+          <pattern id="hatch-zpe" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="22" height="22" fill="#2d7a4f" fill-opacity="0.30"></rect>
+            <line x1="0" y1="0" x2="0" y2="22" stroke="#184d30" stroke-width="4" stroke-opacity="0.45"></line>
+          </pattern>
+          <pattern id="hatch-zrp" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+            <rect width="20" height="20" fill="#b87d2e" fill-opacity="0.32"></rect>
+            <line x1="0" y1="0" x2="0" y2="20" stroke="#784b10" stroke-width="4" stroke-opacity="0.46"></line>
+          </pattern>
+          <pattern id="hatch-zui" width="20" height="20" patternUnits="userSpaceOnUse">
+            <rect width="20" height="20" fill="#d96b38" fill-opacity="0.30"></rect>
+            <circle cx="10" cy="10" r="2.2" fill="#9a3412" fill-opacity="0.35"></circle>
+          </pattern>
+          <pattern id="hatch-zue" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+            <rect width="24" height="24" fill="#7da842" fill-opacity="0.28"></rect>
+            <line x1="0" y1="0" x2="0" y2="24" stroke="#4d701f" stroke-width="3" stroke-opacity="0.34"></line>
+          </pattern>
+        </defs>
+
+        <g id="layer-zones"></g>
+        <g id="layer-roads"></g>
+        <g id="layer-mobility"></g>
+        <g id="layer-conflicts"></g>
+        <g id="layer-markers"></g>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Collapsible Left Drawer: Layers, Comparator & Quick Jump -->
+  <aside id="layers-drawer" class="side-drawer" aria-label="Control de capas y leyenda">
+    <div class="drawer-header">
+      <h2>Capas y Zonificación</h2>
+      <button type="button" id="btn-close-drawer" class="icon-close-btn" aria-label="Ocultar panel de capas">✕</button>
+    </div>
+
+    <div class="drawer-body">
+      <section>
+        <h3 class="drawer-section-title">Zonas de Ordenamiento (Fase II)</h3>
+        <div id="zone-toggles" class="layer-list"></div>
+      </section>
+
+      <section>
+        <h3 class="drawer-section-title">Capas Temáticas e Infraestructura</h3>
+        <div class="layer-list">
+          <label class="layer-toggle">
+            <span class="layer-toggle-left">
+              <input type="checkbox" id="chk-roads" checked>
+              <span class="swatch swatch--line" style="background: linear-gradient(90deg, #dc2626 50%, #0f766e 50%);"></span>
+              <span>Carretera: Rechazada vs. Desvío</span>
+            </span>
+          </label>
+          <label class="layer-toggle">
+            <span class="layer-toggle-left">
+              <input type="checkbox" id="chk-mobility" checked>
+              <span class="swatch swatch--line" style="background: #0284c7;"></span>
+              <span>Lanzadera, Ciclovía y Pasarelas</span>
+            </span>
+          </label>
+          <label class="layer-toggle">
+            <span class="layer-toggle-left">
+              <input type="checkbox" id="chk-conflicts" checked>
+              <span class="swatch" style="background: rgba(220,38,38,0.22); border-color: #dc2626; border-radius: 50%;"></span>
+              <span>Alertas de Conflictos (Fase I)</span>
+            </span>
+          </label>
+          <label class="layer-toggle">
+            <span class="layer-toggle-left">
+              <input type="checkbox" id="chk-markers" checked>
+              <span class="swatch" style="background: #162a3d; border-color: #d9a04a; border-radius: 50%;"></span>
+              <span>Íconos y Puntos Interactivos</span>
+            </span>
+          </label>
+          <label class="layer-toggle">
+            <span class="layer-toggle-left">
+              <input type="checkbox" id="chk-labels">
+              <span class="swatch" style="background: #f7ecd9; border-color: #b87d2e;"></span>
+              <span>Mostrar todas las etiquetas</span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <section>
+        <h3 class="drawer-section-title">Comparador Visual</h3>
+        <div class="slider-box">
+          <div class="slider-head">
+            <span>Opacidad de Zonas SVG</span>
+            <span id="lbl-zone-opacity">85%</span>
+          </div>
+          <input type="range" id="rng-zone-opacity" min="0" max="100" value="85" aria-label="Opacidad de zonas interactivas">
+        </div>
+        <div class="slider-box" style="margin-top: 8px;">
+          <div class="slider-head">
+            <span>Lámina Mapa-datos.jpeg</span>
+            <span id="lbl-data-opacity">0%</span>
+          </div>
+          <input type="range" id="rng-data-opacity" min="0" max="100" value="0" aria-label="Superponer plano Mapa-datos">
+          <div class="slider-hint">Desliza para fundir el mapa base con la lámina oficial del plan de ordenamiento.</div>
+        </div>
+      </section>
+
+      <section>
+        <h3 class="drawer-section-title">Zoom Rápido a Áreas Críticas</h3>
+        <div id="quick-jump-list" class="quick-jump-list"></div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- Floating Contextual Pop-up / Detail Inspector -->
+  <aside id="detail-card" class="detail-card is-hidden" aria-label="Ficha detallada del área seleccionada">
+    <div class="detail-top">
+      <div class="detail-badges">
+        <div class="pill-row">
+          <span id="detail-zone-pill" class="zone-pill">ZPE</span>
+          <span id="detail-traffic-pill" class="traffic-pill">
+            <span id="detail-traffic-dot" class="traffic-dot"></span>
+            <span id="detail-traffic-text"></span>
+          </span>
+        </div>
+        <button type="button" id="btn-close-detail" class="icon-close-btn" aria-label="Cerrar ficha">✕</button>
+      </div>
+      <h2 id="detail-title" class="detail-title"></h2>
+      <p id="detail-subtitle" class="detail-subtitle"></p>
+      <div id="detail-tags" class="detail-tags"></div>
+    </div>
+
+    <div class="detail-tabs" role="tablist" aria-label="Secciones de la ficha">
+      <button type="button" class="tab-btn" role="tab" data-tab="justification" aria-selected="true">Justificación</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="conflicts" aria-selected="false">Conflictos</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="regulations" aria-selected="false">Normativa</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="capacity" aria-selected="false">Capacidad</button>
+    </div>
+
+    <div id="detail-body" class="detail-body" role="tabpanel"></div>
+
+    <div class="detail-footer">
+      <button type="button" id="btn-detail-zoom" class="btn-small">
+        <span>🔍 Enfocar área</span>
+      </button>
+      <button type="button" id="btn-detail-next" class="btn-small btn-small--ghost">
+        <span>Siguiente punto →</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Zoom & Scale Controls -->
+  <div id="map-controls" class="map-controls">
+    <div class="zoom-cluster" role="group" aria-label="Controles de zoom">
+      <button type="button" id="btn-zoom-in" class="zoom-btn" aria-label="Acercar">+</button>
+      <div id="zoom-readout" class="zoom-readout" aria-live="polite">100%</div>
+      <button type="button" id="btn-zoom-out" class="zoom-btn" aria-label="Alejar">−</button>
+      <button type="button" id="btn-zoom-reset" class="zoom-btn" aria-label="Restablecer vista panorámica" title="Vista completa">⌖</button>
+    </div>
+    <div class="scale-bar-pill" aria-label="Escala cartográfica">
+      <div class="scale-line" id="scale-line"></div>
+      <span id="scale-label">500 m</span>
+    </div>
+  </div>
+
+  <!-- Guided Presentation Mode Dock (Replaces Traditional Slides) -->
+  <section id="tour-dock" class="tour-dock" aria-label="Modo Exposición Guiada">
+    <div class="tour-top">
+      <span id="tour-phase" class="tour-phase">Fase I</span>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="tour-step-count" class="tour-step-count">1 / 10</span>
+        <button type="button" id="btn-exit-tour" class="icon-close-btn" aria-label="Salir del modo exposición">✕</button>
+      </div>
+    </div>
+    <h2 id="tour-title" class="tour-title"></h2>
+    <p id="tour-body" class="tour-body"></p>
+    <div class="tour-controls">
+      <div id="tour-dots" class="tour-dots" aria-label="Progreso del recorrido"></div>
+      <div class="tour-nav-btns">
+        <button type="button" id="btn-tour-prev" class="btn-small btn-small--ghost">← Anterior</button>
+        <button type="button" id="btn-tour-next" class="btn-small">Siguiente →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Native Modal Dialog 1: Carrying Capacity Calculator & Breakdown -->
+  <dialog id="dialog-capacity" closedby="any" aria-labelledby="capacity-modal-title">
+    <div class="modal-header">
+      <div>
+        <h1 id="capacity-modal-title">Capacidad de Carga Turística (Fase V)</h1>
+        <p>Cálculo por metodología Cifuentes (CCF → CCR → CCE) y simulador diario interactivo para los 4 sitios clave</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Cerrar ventana" autofocus>✕</button>
+      </form>
+    </div>
+    <div class="modal-body">
+      <div class="crisis-banner">
+        <strong>Criterio Técnico:</strong> La <em>Capacidad de Carga Física (CCF)</em> se ajusta por factores ecológicos y climáticos para obtener la <em>Capacidad de Carga Real (CCR)</em>, y luego por la capacidad operativa de guardaparques y guías locales para fijar la <em>Capacidad de Carga Efectiva (CCE)</em> vinculante. Mueve los deslizadores para probar alertas de saturación.
+      </div>
+      <div id="capacity-sim-grid" class="sim-grid"></div>
+    </div>
+  </dialog>
+
+  <!-- Native Modal Dialog 2: Crisis Lab, Governance & Guiding Questions -->
+  <dialog id="dialog-crisis" closedby="any" aria-labelledby="crisis-modal-title">
+    <div class="modal-header">
+      <div>
+        <h1 id="crisis-modal-title">Laboratorio de Crisis, Gobernanza y Diagnóstico</h1>
+        <p>Resoluciones integrales para las 5 fases del proyecto, conflictos de actores y guía de preguntas</p>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="icon-close-btn" aria-label="Cerrar ventana" autofocus>✕</button>
+      </form>
+    </div>
+    <div class="modal-tabs" role="tablist" aria-label="Temas de gobernanza y crisis">
+      <button type="button" class="modal-tab-btn" role="tab" data-crisis-tab="buggies" aria-selected="true">1. Crisis Buggies (Semáforo)</button>
+      <button type="button" class="modal-tab-btn" role="tab" data-crisis-tab="governance" aria-selected="false">2. Comité y Socialización</button>
+      <button type="button" class="modal-tab-btn" role="tab" data-crisis-tab="authority" aria-selected="false">3. Normativa y Autoridades</button>
+      <button type="button" class="modal-tab-btn" role="tab" data-crisis-tab="guiding" aria-selected="false">4. Guía de Preguntas (Fase I)</button>
+    </div>
+    <div id="crisis-modal-body" class="modal-body"></div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
